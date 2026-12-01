@@ -46,6 +46,11 @@ and ranks 1–3 alone contribute 2.131 — **the top three positions carry 47% o
 NDCG@10 weight.** So the median query, with only 3 of its relevant docs anywhere
 in the top-100, can still reach ~0.63 once those three are placed first.
 
+**Corrected 2026-12-01: 0.47, not ~0.63.** The sentence above contradicts the 47%
+just before it. With 10 or more equally graded relevant docs, three of them at
+ranks 1–3 give 2.131 / 4.544 = 0.469. 0.6263 is the oracle's mean over all
+queries, not the ceiling of a 3-doc query.
+
 The corollary is the useful part: a low metric is not automatically the thing to
 fix. 51 of 323 queries have *zero* relevant docs in the top-100 and score 0.0 no
 matter how good the reranker gets, while 88 already hold enough to fill a perfect
