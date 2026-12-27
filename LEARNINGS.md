@@ -1118,3 +1118,20 @@ still stale. Anchoring artefacts is cheap and standard. Anchoring the prose that
 discusses them is neither, and the current type case for over-refusal is the
 Hund's-rule row (`5ae24b16…`, gold 2/2), whose rationale names Friedrich Hund and
 then refuses on the question's exact phrasing.
+
+## 2026-12-27 — the context window nobody set
+`generate.py` never passes `num_ctx`, so Ollama chooses the context window, and
+it chooses from the GPU memory it finds **when the server starts**. The server
+log on this machine shows 32,768 at most starts and 4,096 at the start of
+2026-10-11, when it reported 0 bytes of GPU memory. Same Ollama version, same
+code, same settings, and an eighth of the window until the next restart, on
+2026-11-19. The place to look is `default_num_ctx` in the server log, or the
+CONTEXT column of `ollama ps`.
+
+It matters because a prompt longer than the window can lose passages, and then
+the model refuses for a reason nobody can see in the output. For generation it
+did no harm: the longest prompt (by characters) over all 7,405 HotpotQA
+questions is 3,121 tokens for `qwen3:8b` and 2,927 for `granite4.1:8b`, which
+fits in 4,096 together with the 600-token reply limit. That is luck, not design.
+More passages, longer ones, or the judge's longer prompt could go over. Setting
+`num_ctx` explicitly, and recording it with the batch, would remove the question.
